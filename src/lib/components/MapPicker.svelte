@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { t } from "#lib/i18n.svelte.js";
   import type { Map as MapLibreMap } from "maplibre-gl";
   // Served as-is rather than through the CSS minifier, which can reorder rules.
   import mapCss from "maplibre-gl/dist/maplibre-gl.css?url";
+  // MapLibre 6 looks for its worker next to its own module, which bundling moves.
+  import mapWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 
   /**
    * A map with a fixed pin in the middle: move the map to place it.
@@ -42,8 +44,9 @@
   onMount(() => {
     let disposed = false;
     (async () => {
-      const maplibregl = (await import("maplibre-gl")).default;
+      const maplibregl = await import("maplibre-gl");
       if (disposed) return;
+      maplibregl.setWorkerUrl(mapWorker);
       dark = isDark();
       map = new maplibregl.Map({
         container,

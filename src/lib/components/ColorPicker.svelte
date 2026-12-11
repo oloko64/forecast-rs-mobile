@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { hexToHsl, hslToHex } from "$lib/theme";
-  import { t } from "$lib/i18n.svelte";
+  import { hexToHsl, hslToHex } from "#lib/theme.js";
+  import { t } from "#lib/i18n.svelte.js";
 
   /** Hue / saturation / lightness sliders plus quick swatches. */
   let { value, onchange }: { value: string; onchange: (hex: string) => void } = $props();

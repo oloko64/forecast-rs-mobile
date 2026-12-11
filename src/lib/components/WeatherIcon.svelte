@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Weather } from "$lib/types";
-  import { weatherText } from "$lib/i18n.svelte";
+  import type { Weather } from "#lib/types.js";
+  import { weatherText } from "#lib/i18n.svelte.js";
 
   /** Animated SVG weather icon. `animated` off draws the same icon still. */
   let { weather, size = 32, animated = false }: { weather: Weather; size?: number; animated?: boolean } =

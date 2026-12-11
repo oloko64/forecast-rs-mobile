@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { HourForecast } from "$lib/types";
-  import { hourOf, mm, temp } from "$lib/format";
+  import type { HourForecast } from "#lib/types.js";
+  import { hourOf, mm, temp } from "#lib/format.js";
   import { Tween } from "svelte/motion";
   import { untrack } from "svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { t } from "#lib/i18n.svelte.js";
   import { cubicInOut } from "svelte/easing";
 
   let {

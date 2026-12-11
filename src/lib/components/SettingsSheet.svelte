@@ -6,8 +6,8 @@
   import type { TransitionConfig } from "svelte/transition";
   import Icon from "./Icon.svelte";
   import { getVersion } from "@tauri-apps/api/app";
-  import { COLOR_ROLES, PALETTES, paletteColors, type ColorRole } from "$lib/theme";
-  import { LANGUAGES, t } from "$lib/i18n.svelte";
+  import { COLOR_ROLES, PALETTES, paletteColors, type ColorRole } from "#lib/theme.js";
+  import { LANGUAGES, t } from "#lib/i18n.svelte.js";
   import {
     PROVIDER_NAMES,
     type Config,
@@ -18,7 +18,7 @@
     type ThemeMode,
     type Units,
     type WidgetOptions,
-  } from "$lib/types";
+  } from "#lib/types.js";
 
   let {
     config,

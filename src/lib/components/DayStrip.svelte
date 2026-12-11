@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { DayForecast } from "$lib/types";
-  import { dayOfMonth, mm, tempUnit, weekday } from "$lib/format";
+  import type { DayForecast } from "#lib/types.js";
+  import { dayOfMonth, mm, tempUnit, weekday } from "#lib/format.js";
   import WeatherIcon from "./WeatherIcon.svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { t } from "#lib/i18n.svelte.js";
 
   let {
     days,

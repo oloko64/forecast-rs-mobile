@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { Location } from "$lib/types";
-  import { details, label, samePlace } from "$lib/format";
-  import { describeSpot, gpsLocation, searchLocations } from "$lib/api";
-  import { rise } from "$lib/motion";
+  import type { Location } from "#lib/types.js";
+  import { details, label, samePlace } from "#lib/format.js";
+  import { describeSpot, gpsLocation, searchLocations } from "#lib/api.js";
+  import { rise } from "#lib/motion.js";
   import { slide } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
   import Sheet from "./Sheet.svelte";
   import Icon from "./Icon.svelte";
   import MapPicker from "./MapPicker.svelte";
-  import { t } from "$lib/i18n.svelte";
+  import { t } from "#lib/i18n.svelte.js";
 
   let {
     current,
