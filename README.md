@@ -123,6 +123,12 @@ cd src-tauri && cargo test -- --ignored     # live API tests over rustls
 
 The release APK is unsigned. Sign it with `zipalign` and `apksigner` from the Android build tools before installing.
 
+Pushing a `vX.Y.Z` tag builds a signed APK in CI and publishes it as a GitHub release with a `.sha256` checksum. The tag sets the app version:
+
+```bash
+git tag v0.9.0 && git push origin v0.9.0
+```
+
 ## Credits
 
 - Forecasts: [Open-Meteo](https://open-meteo.com/) and [MET Norway](https://api.met.no/) (CC BY 4.0)

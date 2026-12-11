@@ -1,6 +1,7 @@
-# Builds a signed arm64 APK on every push to main (merged PRs included) and
-# publishes it as the rolling "latest" pre-release, named after the app version:
-#   https://github.com/<owner>/<repo>/releases/tag/latest  →  forecast-<version>-arm64.apk
+# Builds a signed arm64 APK for every pushed version tag and publishes it as a
+# GitHub release, with its SHA-256 checksum. The tag sets the app version:
+#   git tag v0.9.0 && git push origin v0.9.0
+#   →  releases/tag/v0.9.0  →  forecast-0.9.0-arm64.apk + forecast-0.9.0-arm64.apk.sha256
 #
 # Needs four repository secrets (Settings → Secrets and variables → Actions):
 #   ANDROID_KEYSTORE_BASE64    base64 of the release keystore (.jks)
@@ -12,8 +13,8 @@ name: Android APK
 
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    tags: ["v*"]
+  workflow_dispatch: # run it on a tag (the "Use workflow from" picker)
 
 # A newer push supersedes a build still running.
 concurrency:
@@ -21,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write # to replace the "latest" release
+  contents: write # to create the release
 
 jobs:
   apk:
@@ -31,6 +32,20 @@ jobs:
       CARGO_TERM_COLOR: always
     steps:
       - uses: actions/checkout@v7
+
+      - name: Version from tag
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error::Run this workflow on a version tag (vX.Y.Z), not on $GITHUB_REF"
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME is not vX.Y.Z"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Check signing secrets
         env:
@@ -103,6 +118,18 @@ jobs:
         run: bun run check
 
       # ---- Build, sign, publish ----------------------------------------------
+      # After the checks, so `cargo test --locked` still matches Cargo.lock.
+      # tauri.conf.json drives the Android versionName and versionCode.
+      - name: Stamp tag version
+        run: |
+          set -euo pipefail
+          for f in src-tauri/tauri.conf.json package.json; do
+            jq --arg v "$VERSION" '.version = $v' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+          done
+          sed -i '0,/^version = ".*"/s//version = "'"$VERSION"'"/' src-tauri/Cargo.toml
+          grep -m1 '^version' src-tauri/Cargo.toml
+          jq -r .version src-tauri/tauri.conf.json package.json
+
       - name: Build APK
         run: |
           export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
@@ -117,8 +144,7 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          version=$(jq -r .version src-tauri/tauri.conf.json)
-          apk="forecast-$version-arm64.apk"
+          apk="forecast-$VERSION-arm64.apk"
           bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           unsigned=src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
           echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -129,25 +155,40 @@ jobs:
             --out "$apk" "$RUNNER_TEMP/aligned.apk"
           "$bt/apksigner" verify --print-certs "$apk" | head -3
           rm -f "$RUNNER_TEMP/release.jks"
-          echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: SHA-256 checksum
+        run: |
+          set -euo pipefail
+          sha256sum "$APK" | tee "$APK.sha256"
+          echo "SHA256=$(cut -d' ' -f1 "$APK.sha256")" >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v7
         with:
           name: forecast-${{ env.VERSION }}-arm64
-          path: ${{ env.APK }}
+          path: |
+            ${{ env.APK }}
+            ${{ env.APK }}.sha256
           retention-days: 30
 
-      - name: Publish rolling "latest" release
+      - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release delete latest --yes --cleanup-tag || true
-          gh release create latest "$APK" \
-            --prerelease \
-            --target "$GITHUB_SHA" \
-            --title "Latest build · v$VERSION" \
-            --notes "Built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M UTC'). Android 7.0+, arm64.
+          notes="Built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M UTC'). Android 7.0+, arm64.
 
-          Install \`$APK\` on your phone; it updates over earlier builds from this workflow."
+          Install \`$APK\` on your phone; it updates over earlier builds from this workflow.
+
+          SHA-256: \`$SHA256\`
+
+          Check it with \`sha256sum -c $APK.sha256\` next to the APK."
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" \
+              --verify-tag \
+              --title "v$VERSION" \
+              --notes "$notes"
+          fi
