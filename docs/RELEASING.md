@@ -42,7 +42,19 @@ The release notes start with the tag's message, the changelog, and list the SHA-
 - **Version numbers must go up.** The Android version code is derived from the version. A tag lower than an earlier release gives an APK that won't install over the newer app.
 - **Repo files keep their version.** CI writes the tag's version into `src-tauri/tauri.conf.json`, `package.json` and `src-tauri/Cargo.toml` only for the build. The committed files are not changed, so local builds show whatever version is committed.
 - **Tag the right commit.** GitHub runs the workflow file from the tagged commit. A tag on an older commit runs that commit's version of the workflow.
-- **Manual runs need a tag.** The workflow can be started by hand from the Actions tab, but only with a tag picked in "Use workflow from". On a branch it fails right away.
+- **Manual runs on a tag release.** Started by hand from the Actions tab with a tag picked in "Use workflow from", the workflow does the same as a tag push.
+
+## Test build from a branch
+
+To check that a branch still builds the APK before merging it, run the workflow on that branch:
+
+```bash
+gh workflow run android.yml --ref <branch>
+```
+
+Or pick the branch in "Use workflow from" in the Actions tab. The run does the checks, the build and the signing, but keeps the committed version and publishes no release. The signed APK and its `.sha256` file are attached to the run as an artifact, `forecast-<version>-<commit>-arm64`, for 30 days.
+
+It is signed with the release key, so it installs over a release build, and a release installs over it, as long as the version being installed isn't lower.
 
 ## Fix a failed release
 
