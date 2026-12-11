@@ -2,7 +2,11 @@
 
 Releases are built by the [Android APK workflow](../.github/workflows/android.yml) when a version tag is pushed. Pushes to `main` do not publish anything.
 
-## Make a release
+## Make a release with Claude Code
+
+Run `/release` in Claude Code on `main`. The skill (`.claude/skills/release/SKILL.md`) checks the version bump, writes the changelog since the last release, shows it to you, and pushes the tag once you confirm.
+
+## Make a release by hand
 
 1. Update your local `main`:
 
@@ -10,13 +14,17 @@ Releases are built by the [Android APK workflow](../.github/workflows/android.ym
    git checkout main && git pull
    ```
 
-2. Tag it with the new version. The tag must be `vX.Y.Z`; the number becomes the app version:
+2. Write the changelog since the last release to a file, for example `changelog.md`, with `## Features`, `## Fixes` and `## Other` sections.
+
+3. Tag `main` with the new version. The tag must be `vX.Y.Z`; the number becomes the app version:
 
    ```bash
-   git tag v0.9.0
+   git tag -a v0.9.0 --cleanup=verbatim -F changelog.md
    ```
 
-3. Push the tag:
+   `--cleanup=verbatim` keeps the `#` heading lines, which git would otherwise delete.
+
+4. Push the tag:
 
    ```bash
    git push origin v0.9.0
@@ -27,7 +35,7 @@ The workflow then runs the Rust tests, Clippy and the Svelte check, builds and s
 - `forecast-0.9.0-arm64.apk`
 - `forecast-0.9.0-arm64.apk.sha256`
 
-The release notes also list the SHA-256. Follow the run in the repository's Actions tab.
+The release notes start with the tag's message, the changelog, and list the SHA-256 below it. With a lightweight tag (plain `git tag v0.9.0`), the workflow uses GitHub's generated notes instead: a list of merged pull requests since the previous `v*` tag. Follow the run in the repository's Actions tab.
 
 ## Things to know
 
@@ -38,10 +46,11 @@ The release notes also list the SHA-256. Follow the run in the repository's Acti
 
 ## Fix a failed release
 
-Fix the problem on `main`, then move the tag to the new commit and push it again:
+Fix the problem on `main`, then move the tag to the new commit, keeping its changelog, and push it again:
 
 ```bash
-git tag -f v0.9.0 && git push -f origin v0.9.0
+git tag -l --format='%(contents)' v0.9.0 > changelog.md
+git tag -a -f v0.9.0 --cleanup=verbatim -F changelog.md && git push -f origin v0.9.0
 ```
 
 If the release already exists for that tag, the new run replaces its files and notes.

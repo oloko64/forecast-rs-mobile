@@ -176,19 +176,40 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          notes="Built from ${GITHUB_SHA::7} on $(date -u '+%Y-%m-%d %H:%M UTC'). Android 7.0+, arm64.
+          repo="$GITHUB_REPOSITORY"
+          tag="$GITHUB_REF_NAME"
+          notes="$RUNNER_TEMP/notes.md"
 
-          Install \`$APK\` on your phone; it updates over earlier builds from this workflow.
+          # The changelog is the annotated tag's message (written by the release
+          # skill). A lightweight tag falls back to GitHub's generated notes.
+          changelog=""
+          tag_sha=$(gh api "repos/$repo/git/ref/tags/$tag" --jq 'select(.object.type == "tag") | .object.sha')
+          if [ -n "$tag_sha" ]; then
+            changelog=$(gh api "repos/$repo/git/tags/$tag_sha" --jq .message)
+          fi
+          if [ -z "$changelog" ]; then
+            prev=$(git ls-remote --tags --refs origin 'v*' | sed 's|.*refs/tags/||' \
+              | sort -V | awk -v t="$tag" '$0 == t { print p; exit } { p = $0 }')
+            args=(-f tag_name="$tag")
+            [ -n "$prev" ] && args+=(-f previous_tag_name="$prev")
+            changelog=$(gh api "repos/$repo/releases/generate-notes" "${args[@]}" --jq .body)
+          fi
 
-          SHA-256: \`$SHA256\`
+          {
+            printf '%s\n\n' "$changelog"
+            printf -- '---\n\n'
+            printf 'Built from %s on %s. Android 7.0+, arm64.\n\n' "${GITHUB_SHA::7}" "$(date -u '+%Y-%m-%d %H:%M UTC')"
+            printf 'Install `%s` on your phone; it updates over earlier builds from this workflow.\n\n' "$APK"
+            printf 'SHA-256: `%s`\n\n' "$SHA256"
+            printf 'Check it with `sha256sum -c %s.sha256` next to the APK.\n' "$APK"
+          } > "$notes"
 
-          Check it with \`sha256sum -c $APK.sha256\` next to the APK."
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --clobber
-            gh release edit "$GITHUB_REF_NAME" --notes "$notes"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$APK" "$APK.sha256" --clobber
+            gh release edit "$tag" --notes-file "$notes"
           else
-            gh release create "$GITHUB_REF_NAME" "$APK" "$APK.sha256" \
+            gh release create "$tag" "$APK" "$APK.sha256" \
               --verify-tag \
               --title "v$VERSION" \
-              --notes "$notes"
+              --notes-file "$notes"
           fi
