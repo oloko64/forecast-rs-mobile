@@ -129,6 +129,8 @@ Pushing a `vX.Y.Z` tag builds a signed APK in CI and publishes it as a GitHub re
 git tag v0.9.0 && git push origin v0.9.0
 ```
 
+See [docs/RELEASING.md](docs/RELEASING.md) for the full steps.
+
 ## Credits
 
 - Forecasts: [Open-Meteo](https://open-meteo.com/) and [MET Norway](https://api.met.no/) (CC BY 4.0)
