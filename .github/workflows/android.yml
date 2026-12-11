@@ -91,7 +91,7 @@ jobs:
           workspaces: src-tauri
 
       # Gradle's Rust step runs `cargo tauri`: use the prebuilt CLI.
-      - uses: cargo-bins/cargo-binstall@v1.28.0
+      - uses: cargo-bins/cargo-binstall@v1.29.0
       - name: Tauri CLI
         run: cargo binstall tauri-cli@2 --no-confirm --locked
 
