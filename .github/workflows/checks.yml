@@ -1,14 +1,17 @@
 # Runs the same checks as the release build (Rust tests, Clippy, Svelte check)
-# on every pull request into main, without building or publishing an APK.
+# on every pull request into main and every push to main (merges included),
+# without building or publishing an APK.
 
 name: Checks
 
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
-# A newer push to the same PR supersedes a run still going.
+# A newer push to the same PR, or to main, supersedes a run still going.
 concurrency:
   group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
