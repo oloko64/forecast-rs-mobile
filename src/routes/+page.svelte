@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
-  import * as api from "$lib/api";
+  import * as api from "#lib/api.js";
   import {
     PROVIDER_NAMES,
     type Config,
@@ -8,14 +8,14 @@
     type Location,
     type PaletteColors,
     type SettingsPatch,
-  } from "$lib/types";
-  import { applyTheme } from "$lib/theme";
-  import { prefs } from "$lib/prefs.svelte";
-  import { i18n, resolveLang, t, weatherText } from "$lib/i18n.svelte";
+  } from "#lib/types.js";
+  import { applyTheme } from "#lib/theme.js";
+  import { prefs } from "#lib/prefs.svelte.js";
+  import { i18n, resolveLang, t, weatherText } from "#lib/i18n.svelte.js";
   import { Tween } from "svelte/motion";
   import { slide } from "svelte/transition";
   import { cubicInOut } from "svelte/easing";
-  import { rise } from "$lib/motion";
+  import { rise } from "#lib/motion.js";
   import {
     dateOf,
     hourKey,
@@ -28,16 +28,16 @@
     tempUnit,
     toUnit,
     unitLetter,
-  } from "$lib/format";
-  import Icon from "$lib/components/Icon.svelte";
-  import RefreshIcon from "$lib/components/RefreshIcon.svelte";
-  import WeatherIcon from "$lib/components/WeatherIcon.svelte";
-  import Loader from "$lib/components/Loader.svelte";
-  import DayStrip from "$lib/components/DayStrip.svelte";
-  import HourChart from "$lib/components/HourChart.svelte";
-  import HourList from "$lib/components/HourList.svelte";
-  import LocationSheet from "$lib/components/LocationSheet.svelte";
-  import SettingsSheet from "$lib/components/SettingsSheet.svelte";
+  } from "#lib/format.js";
+  import Icon from "#lib/components/Icon.svelte";
+  import RefreshIcon from "#lib/components/RefreshIcon.svelte";
+  import WeatherIcon from "#lib/components/WeatherIcon.svelte";
+  import Loader from "#lib/components/Loader.svelte";
+  import DayStrip from "#lib/components/DayStrip.svelte";
+  import HourChart from "#lib/components/HourChart.svelte";
+  import HourList from "#lib/components/HourList.svelte";
+  import LocationSheet from "#lib/components/LocationSheet.svelte";
+  import SettingsSheet from "#lib/components/SettingsSheet.svelte";
 
   const PULL_TRIGGER = 70;
 

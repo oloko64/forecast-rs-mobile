@@ -1,10 +1,10 @@
 <script lang="ts">
-  import type { HourForecast } from "$lib/types";
-  import { hourKey, hourOf, mm, temp } from "$lib/format";
+  import type { HourForecast } from "#lib/types.js";
+  import { hourKey, hourOf, mm, temp } from "#lib/format.js";
   import type { Snippet } from "svelte";
   import WeatherIcon from "./WeatherIcon.svelte";
-  import { t, weatherText } from "$lib/i18n.svelte";
-  import { rise } from "$lib/motion";
+  import { t, weatherText } from "#lib/i18n.svelte.js";
+  import { rise } from "#lib/motion.js";
 
   let {
     hours,

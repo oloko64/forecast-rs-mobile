@@ -18,13 +18,14 @@ fn client() -> anyhow::Result<&'static reqwest::Client> {
     let roots = rustls::RootCertStore {
         roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
     };
-    let tls = rustls::ClientConfig::builder_with_provider(
-        rustls::crypto::ring::default_provider().into(),
-    )
-    .with_safe_default_protocol_versions()
-    .context("Failed to set up TLS")?
-    .with_root_certificates(roots)
-    .with_no_client_auth();
+    // Deprecated for lacking post-quantum key exchange, which only aws-lc-rs offers (needs CMake).
+    #[allow(deprecated)]
+    let provider = rustls::crypto::ring::default_provider();
+    let tls = rustls::ClientConfig::builder_with_provider(provider.into())
+        .with_safe_default_protocol_versions()
+        .context("Failed to set up TLS")?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
 
     let client = reqwest::Client::builder()
         .timeout(REQUEST_TIMEOUT)

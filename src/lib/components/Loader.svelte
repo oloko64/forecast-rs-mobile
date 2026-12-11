@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import type { Weather } from "$lib/types";
-  import { t, type Key } from "$lib/i18n.svelte";
+  import type { Weather } from "#lib/types.js";
+  import { t, type Key } from "#lib/i18n.svelte.js";
   import WeatherIcon from "./WeatherIcon.svelte";
 
   /** First-load screen: a weather icon cycling through conditions, rotating messages
